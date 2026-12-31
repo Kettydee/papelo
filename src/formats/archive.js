@@ -3,7 +3,7 @@ import { load, JSZip, pack } from './zipx.js';
 let script = null;
 export async function open(ctx) {
   const isZip = ctx.bytes[0] === 0x50 && ctx.bytes[1] === 0x4b; let zip, arc, items = [], dir = '';
-  if (isZip) zip = await load(ctx.bytes);
+  if (isZip) zip = await load(ctx.bytes, Infinity);   // listing unpacks nothing; big files inside are refused one by one
   else {
     const { Archive } = await import('libarchive.js'); const { workerUrl } = await import('../workers.js'), home = JSON.stringify(new URL('libarchive/worker-bundle.js', location.href).href);
     script ||= await workerUrl(['libarchive/worker-bundle.js'], ['libarchive/libarchive.wasm'], s => s.replaceAll('import.meta.url', home)); Archive.init({ workerUrl: script });

@@ -2,15 +2,22 @@ import * as XLSX from '@e965/xlsx';
 import { h, toast, btn } from '../ui.js';
 import { kid, kids, parseXml, xmlOut, R } from './para.js';
 import { load, pack, rels } from './zipx.js';
+import { workerUrl } from '../workers.js';
 export const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+let script;
+async function parse(data, opts) {
+  const w = new Worker(await (script ||= workerUrl(['sheetworker.js']))); let t;
+  try { return await new Promise((ok, no) => { t = setTimeout(() => no(Error('slow')), 25000); w.onmessage = e => e.data.wb ? ok(e.data.wb) : no(Error(e.data.error)); w.onerror = () => no(Error('damaged')); w.postMessage({ data, opts }); }); } finally { clearTimeout(t); w.terminate(); }
+}
 const num = s => /^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(s);
 
 export async function open(ctx) {
   const ext = ctx.ext, text = ['csv', 'tsv'].includes(ext), direct = ['xlsx', 'xlsm'].includes(ext);
   let wb;
-  try { wb = text ? XLSX.read(ctx.text(), { type: 'string', raw: true, FS: ext === 'tsv' ? '\t' : undefined }) : XLSX.read(ctx.bytes, { type: 'array', cellFormula: true, cellDates: false }); }
-  catch (e) { throw Error(/password|encrypt/i.test(e.message) ? 'This spreadsheet is password protected, which Papelo cannot open yet.' : 'This spreadsheet could not be read.'); }
+  if (!text && ctx.bytes[0] === 0x50 && ctx.bytes[1] === 0x4b) await load(ctx.bytes);      // refuses files that unpack to a huge size
+  try { wb = text ? await parse(ctx.text(), { type: 'string', raw: true, FS: ext === 'tsv' ? '\t' : undefined }) : await parse(ctx.bytes, { type: 'array', cellFormula: true, cellDates: false }); }
+  catch (e) { throw Error(/password|encrypt/i.test(e.message) ? 'This spreadsheet is password protected, which Papelo cannot open yet.' : e.message === 'slow' ? 'This spreadsheet is damaged or too big to open here.' : 'This spreadsheet could not be read.'); }
   if (ext === 'ods') {                                   // the reader leaves &amp; in ODS sheet names
     const old = wb.SheetNames; wb.SheetNames = old.map(n => n.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'));
     wb.Sheets = Object.fromEntries(old.map((n, i) => [wb.SheetNames[i], wb.Sheets[n]]));
