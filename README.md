@@ -8,7 +8,7 @@ A small, cute document app for Android 8 and newer. Files stay on the phone: the
 
 **In Android Studio:** run `npm install --ignore-scripts`, `node node_modules/esbuild/install.js` and `node build.mjs`, then open the `android` folder and choose Build > Build APK(s).
 
-Builds share one test key, kept in the GitHub cache. If GitHub clears it, uninstall the old app before installing a new one.
+**Updating:** in Papelo, open Tools and tap "Check for updates". New versions install over the old one, because every release is signed with the same key. To hear about them, choose Watch > Custom > Releases on GitHub, or add this repo in the Obtainium app.
 
 ## What it handles
 

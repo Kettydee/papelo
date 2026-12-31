@@ -2,9 +2,9 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.papelo.app'
     compileSdk 34
-    defaultConfig { applicationId 'com.papelo.app'; minSdk 26; targetSdk 34; versionCode 5; versionName '1.2.2' }
+    defaultConfig { applicationId 'com.papelo.app'; minSdk 26; targetSdk 34; versionCode 6; versionName '1.2.3' }
     lint { abortOnError false; checkReleaseBuilds false }
-    // Signed with the test key, but without debug access to the app's private data.
+    // Signed with a throwaway key here. The release job signs again with the permanent one.
     buildTypes { release { signingConfig signingConfigs.debug; debuggable false; minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
