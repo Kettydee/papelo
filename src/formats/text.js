@@ -1,7 +1,7 @@
 import { h } from '../ui.js';
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
-export const clean = html => DOMPurify.sanitize(html, { FORBID_TAGS: ['style', 'form', 'input', 'button', 'iframe', 'link', 'meta', 'base'], FORBID_ATTR: ['srcset'], ALLOWED_URI_REGEXP: /^(?:#|blob:|data:image\/)/i });
+export const clean = html => DOMPurify.sanitize(html, { FORBID_TAGS: ['style', 'form', 'input', 'button', 'iframe', 'link', 'meta', 'base'], FORBID_ATTR: ['srcset', 'class', 'name'], ALLOWED_URI_REGEXP: /^(?:#|blob:|data:image\/)/i });
 export async function open(ctx) {
   let src = ctx.text(); const crlf = src.includes('\r\n'); src = src.replace(/\r\n/g, '\n');
   const orig = src, rich = ['md', 'markdown', 'html', 'htm'].includes(ctx.ext), code = !['txt', 'md', 'markdown', 'log', 'text'].includes(ctx.ext); let area;

@@ -1,29 +1,43 @@
 name: Build APK
 on: { push: { branches: [main] }, workflow_dispatch: {} }
-permissions: { contents: write }
+permissions: { contents: read }
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Every action is fixed to an exact commit, and libraries to exact checksums.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '22' }
-      - run: npm install --ignore-scripts && node node_modules/esbuild/install.js && node build.mjs
-      - uses: actions/setup-java@v4
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
+      - run: node node_modules/esbuild/install.js && node build.mjs
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with: { distribution: temurin, java-version: '17' }
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947 # v4
         with: { gradle-version: '8.10.2' }
       # Keeps the same test key between builds, so a new APK installs over the old one.
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with: { path: ~/.android/debug.keystore, key: papelo-test-key }
-      - run: gradle -p android assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with: { name: Papelo-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
+      - run: gradle -p android assembleRelease --no-daemon
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: Papelo-apk, path: android/app/build/outputs/apk/release/app-release.apk }
+  # Only this small job may write to the repository, and it runs no library code.
+  release:
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: Papelo-apk }
       # A new versionName in android/app/build.gradle makes a new Release.
       - name: Publish release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           V=$(grep -oP "versionName '\K[^']+" android/app/build.gradle)
           if gh release view "v$V" >/dev/null 2>&1; then echo "v$V is already out"; exit 0; fi
-          cp android/app/build/outputs/apk/debug/app-debug.apk "Papelo-$V.apk"
-          gh release create "v$V" "Papelo-$V.apk" --prerelease --target "$GITHUB_SHA" --title "Papelo $V (test version)" --notes "Download Papelo-$V.apk below and open it on Android 8 or newer. This is an early test version, so please try it on copies of your files first. No ads, no sign-up and no internet permission."
+          cp app-release.apk "Papelo-$V.apk"
+          gh release create "v$V" "Papelo-$V.apk" --prerelease --target "$GITHUB_SHA" --title "Papelo $V (test version)" --notes "Download Papelo-$V.apk below and open it on Android 8 or newer. This is an early test version, so please try it on copies of your files first. No ads, no sign-up and no internet permission. SHA-256: $(sha256sum "Papelo-$V.apk" | cut -d' ' -f1)"

@@ -1,11 +1,11 @@
 import JSZip from 'jszip';
 export { JSZip };
-export async function load(bytes) {
+export async function load(bytes, max = 3e8) {
   let z; try { z = await JSZip.loadAsync(bytes); } catch (e) {
     throw Error(/encrypted/i.test(e.message) ? 'This file is password protected, which Papelo cannot open yet.' : 'This file looks damaged or is not what its name says.');
   }
   let total = 0; z.forEach((_, f) => { total += f._data?.uncompressedSize || 0; });
-  if (total > 1.5e9) throw Error('This file unpacks to more than 1.5 GB, so it was not opened.');
+  if (total > max) throw Error('This file unpacks to a huge size, so it was not opened.');
   return z;
 }
 export const pack = z => z.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });

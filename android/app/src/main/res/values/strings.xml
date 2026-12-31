@@ -1,1 +1,1 @@
-<resources><string name="app_name">Papelo</string><string name="open_with">Open in Papelo</string><string name="save_failed">That place did not accept the file. Please try another folder.</string></resources>
+<resources><string name="app_name">Papelo</string><string name="open_with">Open in Papelo</string><string name="save_failed">That place did not accept the file. Please try another folder.</string><string name="too_heavy">That file was too much for this phone, so Papelo started again.</string></resources>

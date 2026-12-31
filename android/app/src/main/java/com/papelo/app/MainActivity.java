@@ -32,6 +32,7 @@ import android.util.Base64;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -548,6 +549,15 @@ public class MainActivity extends Activity {
 
     /** Serves the bundled page and the picked files. Everything else is refused, so nothing leaves the phone. */
     private class Client extends WebViewClient {
+        /** A file that is too heavy can stop the page. Start the page again instead of closing the app. */
+        @Override
+        public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            ready = false;
+            android.widget.Toast.makeText(MainActivity.this, R.string.too_heavy, android.widget.Toast.LENGTH_LONG).show();
+            recreate();
+            return true;
+        }
+
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             return !HOST.equals(r.getUrl().getHost());
