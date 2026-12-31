@@ -182,7 +182,15 @@ function go(t) {
   tab = t; document.body.dataset.at = t; document.body.classList.remove('hastools'); document.querySelectorAll('#nav button').forEach(b => b.dataset.go === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (t === 'home') { if (store.get('name', null) == null) { document.body.dataset.at = 'welcome'; return; } home(); } if (t === 'files') finds.show();
 }
+// Papelo has no internet permission, so it cannot look for updates by itself.
+// It opens the download page in the browser, and gives a small nudge once it is a month old.
+const PAGE = 'https://github.com/Kettydee/papelo/releases/latest', DAYS = 864e5;
+async function checkUpdate() {
+  const v = await sheet({ title: 'Check for updates', body: `You have Papelo ${__VERSION__}. The download page opens in your browser. If its number is higher, tap Papelo.apk there, then open it to update. Your files, stars and signature stay.`, options: [{ label: 'Open download page', value: 1, cls: 'go' }, { label: 'Not now', value: null }] });
+  if (v) { store.set('nudge', Date.now()); $('news').hidden = true; host.openLink(PAGE); }
+}
 function home() {
+  $('news').hidden = Date.now() - Math.max(__BUILT__ + 23 * DAYS, store.get('nudge', 0)) < 7 * DAYS;
   document.body.dataset.at = 'home'; document.body.classList.remove('hastools'); const l = store.get('recent', []), box = $('recent');
   const who = store.get('name', '');
   $('hello').textContent = who ? `Hi ${who}!` : 'Hi there!'; $('sub').textContent = l.length ? 'What are we reading today?' : 'Show me a document and I will open it.';
@@ -200,6 +208,7 @@ $('open').onclick = pickOne;
 const callMe = n => { store.set('name', n.trim().slice(0, 30)); go('home'); };
 $('hiform').onsubmit = e => { e.preventDefault(); $('yourname').blur(); callMe($('yourname').value); }; $('skip').onclick = () => callMe('');
 $('rename').onclick = async () => { const n = await sheet({ title: 'What should I call you?', input: { value: store.get('name', ''), placeholder: 'Your name' }, options: [{ label: 'Save', value: true, cls: 'go' }] }); if (n != null) callMe(n); };
+$('ver').textContent = `Papelo ${__VERSION__}`; $('update').onclick = $('newsgo').onclick = checkUpdate; $('newsx').onclick = () => { store.set('nudge', Date.now() + 23 * DAYS); $('news').hidden = true; };
 $('scan').onclick = () => openTool('scan', { how: 'cam' });
 document.querySelectorAll('#nav button').forEach(b => { b.onclick = () => go(b.dataset.go); });
 const DO = {

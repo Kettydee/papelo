@@ -19,6 +19,7 @@
     <div class="duo"><button id="open" class="big sun">Open a file</button><button id="scan" class="big glass" data-i="cam">Scan</button></div>
   </div>
   <svg class="rip" viewBox="0 0 390 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h390v9l-19 6-24-8-21 9-27-7-18 10-30-9-22 5-25-9-20 11-29-6-17 6-28-9-23 8-21-5-26 9-20-10-20 5z"/></svg>
+  <div id="news" hidden><span data-buddy="wink wave"></span><p><b>Time for something new?</b> See if there is a newer Papelo.</p><button id="newsgo" class="big">Check</button><button id="newsx" class="ib" aria-label="Not now">✕</button></div>
   <h2>Make something</h2>
   <div class="new"><button data-new="note" class="grape" data-buddy="wink down">Note</button><button data-new="word" class="blue" data-buddy="happy down">Word</button><button data-new="sheet" class="mint" data-buddy="wow down">Sheet</button><button data-new="zip" class="honey" data-buddy="sleepy down">Zip</button></div>
   <h2 id="rh">Recent</h2><div id="recent" class="list"></div>
@@ -27,6 +28,7 @@
 <section id="toolbox" class="tab"><header><h1>Tools</h1></header>
   <h2>Camera</h2><div class="grid2"><button class="blue" data-do="scan" data-icon="cam">Scan pages</button><button class="grape" data-do="ocr" data-icon="letters">Text from photo</button><button class="mint" data-do="qrscan" data-icon="qr">Scan QR code</button><button class="honey" data-do="qrmake" data-icon="qr">Make QR code</button></div>
   <h2>PDF</h2><div class="grid2"><button class="rose" data-do="photos" data-icon="pic">Photos to PDF</button><button class="peach" data-do="pictures" data-icon="file">PDF to pictures</button><button class="honey" data-do="merge" data-icon="merge">Merge PDFs</button><button class="mint" data-do="arrange" data-icon="tools">Arrange or split</button><button class="grape" data-do="shrink" data-icon="squeeze">Make smaller</button></div>
+  <button id="update" class="up" data-i="rotate"><span>Check for updates<small id="ver"></small></span></button>
 </section>
 <nav id="nav" aria-label="Main"><button data-go="home" data-i="home">Home</button><button data-go="files" data-i="folder">Files</button><button data-go="toolbox" data-i="tools">Tools</button></nav>
 <header id="bar"><button id="back" class="ib" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="dot" title="Unsaved changes" hidden></span><span id="name"></span><span id="acts"></span></header>
