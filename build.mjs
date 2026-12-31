@@ -1,0 +1,11 @@
+import { build } from 'esbuild'; import fs from 'node:fs'; import { createRequire } from 'node:module'; import { gunzipSync } from 'node:zlib';
+const out = 'android/app/src/main/assets/www', nm = 'node_modules/'; fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out + '/libarchive', { recursive: true }); fs.mkdirSync(out + '/ocr');
+const stub = { name: 'stub', setup(b) {
+  b.onResolve({ filter: /^(fs|path|crypto|zlib|util|stream|os|node:.*|yauzl)$/ }, a => a.path === 'util' ? { path: createRequire(import.meta.url).resolve('util/') } : a.path === 'stream' ? { path: createRequire(import.meta.url).resolve('stream-browserify') } : { path: a.path, namespace: 'empty' });
+  b.onLoad({ filter: /.*/, namespace: 'empty' }, () => ({ contents: 'module.exports={}' })); } };
+await build({ entryPoints: { app: 'src/main.js' }, bundle: true, splitting: true, format: 'esm', outdir: out, minify: true, target: 'chrome100', chunkNames: 'c-[hash]', legalComments: 'none', inject: ['src/shim.js'], define: { global: 'globalThis' }, plugins: [stub], external: ['module', 'url', 'canvas'] });
+for (const [a, b] of [['src/index.html', 'index.html'], ['src/app.css', 'app.css'], [nm + '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2', 'nunito.woff2'], [nm + '@fontsource-variable/nunito/files/nunito-latin-ext-wght-normal.woff2', 'nunito-ext.woff2'], [nm + '@fontsource/bagel-fat-one/files/bagel-fat-one-latin-400-normal.woff2', 'bagel.woff2'], [nm + 'pdfjs-dist/legacy/build/pdf.worker.min.mjs', 'pdf.worker.mjs'], [nm + 'libarchive.js/dist/worker-bundle.js', 'libarchive/worker-bundle.js'], [nm + 'libarchive.js/dist/libarchive.wasm', 'libarchive/libarchive.wasm']]) fs.copyFileSync(a, out + '/' + b);
+fs.cpSync(nm + 'pdfjs-dist/cmaps', out + '/cmaps', { recursive: true }); fs.cpSync(nm + 'pdfjs-dist/standard_fonts', out + '/fonts', { recursive: true });
+for (const f of ['tesseract.js/dist/worker.min.js', 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js']) fs.copyFileSync(nm + f, out + '/ocr/' + f.split('/').pop());
+// Android unpacks .gz assets by itself, so the language files are stored plain.
+for (const l of ['eng', 'hin']) fs.writeFileSync(`${out}/ocr/${l}.traineddata`, gunzipSync(fs.readFileSync(`${nm}@tesseract.js-data/${l}/4.0.0_best_int/${l}.traineddata.gz`)));

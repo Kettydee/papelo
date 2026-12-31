@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; media-src blob:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Papelo</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-at="home">
+<section id="welcome">
+  <h1>Papelo</h1><p>Your little paper buddy for every document.</p>
+  <form id="hiform"><label for="yourname">What should I call you?</label><input id="yourname" class="field" autocomplete="given-name" maxlength="30" placeholder="Your name"><button class="big sun">Let's go</button><button type="button" id="skip" class="plainb">Skip</button></form>
+  <div class="peek" data-buddy="happy up"></div>
+</section>
+<section id="home">
+  <div class="hero"><header><b class="brand">Papelo</b><button id="theme" class="ib"></button></header>
+    <div class="hi"><button id="rename" aria-label="Change your name"><h1 id="hello"></h1><p id="sub"></p></button><span data-buddy="happy wave"></span></div>
+    <div class="duo"><button id="open" class="big sun">Open a file</button><button id="scan" class="big glass" data-i="cam">Scan</button></div>
+  </div>
+  <svg class="rip" viewBox="0 0 390 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h390v9l-19 6-24-8-21 9-27-7-18 10-30-9-22 5-25-9-20 11-29-6-17 6-28-9-23 8-21-5-26 9-20-10-20 5z"/></svg>
+  <h2>Make something</h2>
+  <div class="new"><button data-new="note" class="grape" data-buddy="wink down">Note</button><button data-new="word" class="blue" data-buddy="happy down">Word</button><button data-new="sheet" class="mint" data-buddy="wow down">Sheet</button><button data-new="zip" class="honey" data-buddy="sleepy down">Zip</button></div>
+  <h2 id="rh">Recent</h2><div id="recent" class="list"></div>
+</section>
+<section id="files" class="tab"></section>
+<section id="toolbox" class="tab"><header><h1>Tools</h1></header>
+  <h2>Camera</h2><div class="grid2"><button class="blue" data-do="scan" data-icon="cam">Scan pages</button><button class="grape" data-do="ocr" data-icon="letters">Text from photo</button><button class="mint" data-do="qrscan" data-icon="qr">Scan QR code</button><button class="honey" data-do="qrmake" data-icon="qr">Make QR code</button></div>
+  <h2>PDF</h2><div class="grid2"><button class="rose" data-do="photos" data-icon="pic">Photos to PDF</button><button class="peach" data-do="pictures" data-icon="file">PDF to pictures</button><button class="honey" data-do="merge" data-icon="merge">Merge PDFs</button><button class="mint" data-do="arrange" data-icon="tools">Arrange or split</button><button class="grape" data-do="shrink" data-icon="squeeze">Make smaller</button></div>
+</section>
+<nav id="nav" aria-label="Main"><button data-go="home" data-i="home">Home</button><button data-go="files" data-i="folder">Files</button><button data-go="toolbox" data-i="tools">Tools</button></nav>
+<header id="bar"><button id="back" class="ib" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="dot" title="Unsaved changes" hidden></span><span id="name"></span><span id="acts"></span></header>
+<nav id="tools" aria-label="Editing tools" hidden></nav>
+<div id="busy" hidden data-buddy="wow up"></div>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

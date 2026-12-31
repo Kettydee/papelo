@@ -1,0 +1,36 @@
+{
+  "name": "papelo",
+  "version": "1.2.0",
+  "description": "A small, cute document app for Android",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@e965/xlsx": "0.20.3",
+    "@fontsource-variable/nunito": "6.0.2",
+    "@fontsource/bagel-fat-one": "6.0.1",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/hin": "1.0.0",
+    "buffer": "6.0.3",
+    "docx-preview": "0.4.1",
+    "dompurify": "3.5.2",
+    "esbuild": "0.28.2",
+    "events": "3.3.0",
+    "jsqr": "1.4.0",
+    "jszip": "3.10.2",
+    "libarchive.js": "2.0.2",
+    "marked": "18.4.5",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "4.10.38",
+    "process": "0.11.10",
+    "qrcode-generator": "2.0.4",
+    "readable-stream": "4.8.0",
+    "stream-browserify": "3.0.0",
+    "tesseract.js": "7.0.0",
+    "util": "0.12.5",
+    "word-extractor": "1.0.4"
+  },
+  "private": true,
+  "type": "module"
+}

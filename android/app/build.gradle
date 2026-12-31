@@ -1,0 +1,8 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.papelo.app'
+    compileSdk 34
+    defaultConfig { applicationId 'com.papelo.app'; minSdk 26; targetSdk 34; versionCode 4; versionName '1.2.1' }
+    lint { abortOnError false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

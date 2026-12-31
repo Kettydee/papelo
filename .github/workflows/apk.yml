@@ -1,0 +1,29 @@
+name: Build APK
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm install --ignore-scripts && node node_modules/esbuild/install.js && node build.mjs
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      # Keeps the same test key between builds, so a new APK installs over the old one.
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: papelo-test-key }
+      - run: gradle -p android assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: { name: Papelo-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
+      # A new versionName in android/app/build.gradle makes a new Release.
+      - name: Publish release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V=$(grep -oP "versionName '\K[^']+" android/app/build.gradle)
+          if gh release view "v$V" >/dev/null 2>&1; then echo "v$V is already out"; exit 0; fi
+          cp android/app/build/outputs/apk/debug/app-debug.apk "Papelo-$V.apk"
+          gh release create "v$V" "Papelo-$V.apk" --prerelease --target "$GITHUB_SHA" --title "Papelo $V (test version)" --notes "Download Papelo-$V.apk below and open it on Android 8 or newer. This is an early test version, so please try it on copies of your files first. No ads, no sign-up and no internet permission."
