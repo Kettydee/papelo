@@ -2,6 +2,7 @@ import { h, btn, icon, toast, sheet, closeSheet, size } from './ui.js';
 import * as host from './host.js';
 import { files as makeFiles } from './files.js';
 import { finder } from './find.js';
+import { pinch } from './pinch.js';
 import { buddy, mini } from './buddy.js';
 const $ = id => document.getElementById(id);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } } };
@@ -81,7 +82,8 @@ async function openBytes(meta, bytes, opt = {}) {
       pickFiles: async () => { const out = []; for (const f of await host.pick(true)) out.push([f.name, await host.read(f)]); return out; },
       asWord: async lines => { if (doc && !doc.meta.uri) stack = stack.filter(Boolean); const { make } = await load.word(), b = await make(lines); const n = meta.name.replace(/\.[^.]+$/, '') + ' (copy).docx'; drop(); openBytes({ name: n }, b, { isNew: true }); },
     };
-    document.body.append(root); d.api = await mod.open(ctx); d.ext = ext; d.editing = !!opt.isNew;
+    document.body.append(root); pinch(root, { can: () => doc === d && !!d.api && (d.api.zoom || kindOf[d.ext] !== 'media'), get: () => d.zoom, set: z => { d.zoom = z; applyZoom(); }, calm: () => d.api.calm?.(), editing: () => d.editing });
+    d.api = await mod.open(ctx); d.ext = ext; d.editing = !!opt.isNew;
   } catch (e) { root.remove(); $('busy').hidden = true; console.error(e); toast(e.message || 'This file could not be opened.', 5000); return false; }
   $('busy').hidden = true; if (!opt.quiet) $('toast').classList.remove('on'); doc = d; mount(); if (meta.uri) remember(meta); return true;
 }
@@ -132,8 +134,9 @@ async function moreMenu() {
   } catch (e) { console.error(e); toast(e.message || 'That did not work.', 4500); }
 }
 function paintTools() { const t = $('tools'), l = doc?.tools || []; t.replaceChildren(...l); t.hidden = !l.length; document.body.classList.toggle('hastools', !!l.length); }
-async function toggle() { if (doc.unfind) { doc.unfind(); doc.unfind = null; doc.tools = []; paintTools(); } const v = !doc.editing; const r = await doc.api.setEdit(v); if (r === false) return; doc.editing = v; doc.zoom = v && kindOf[doc.ext] !== 'pdf' ? 1 : doc.zoom; doc.fit?.(); paintBar(); }
-function zoom(f) { doc.zoom = Math.min(5, Math.max(.5, doc.zoom * f)); doc.api.setZoom ? doc.api.setZoom(doc.zoom) : doc.fit?.(); }
+async function toggle() { if (doc.unfind) { doc.unfind(); doc.unfind = null; doc.tools = []; paintTools(); } const v = !doc.editing; const r = await doc.api.setEdit(v); if (r === false) return; doc.editing = v; if (kindOf[doc.ext] !== 'pdf') { doc.zoom = 1; applyZoom(); } paintBar(); }
+function applyZoom() { const own = doc.api.setZoom || doc.fit; doc.root.style.setProperty('--z', own ? 1 : doc.zoom); doc.api.setZoom ? doc.api.setZoom(doc.zoom) : doc.fit?.(); }
+function zoom(f) { doc.zoom = Math.min(5, Math.max(.5, doc.zoom * f)); applyZoom(); }
 addEventListener('resize', () => doc?.fit?.());
 
 async function save(copy) {

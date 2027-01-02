@@ -13,7 +13,7 @@ export async function open(ctx) {
   task.onPassword = async (set, why) => { locked = true; const p = await sheet({ title: why === 2 ? 'That password did not work' : 'This PDF is locked', input: { type: 'password', placeholder: 'Password' }, options: [{ label: 'Open', value: true }] }); p == null ? task.destroy() : set(p); };
   let pdf; try { pdf = await task.promise; } catch (e) { throw Error(locked ? 'The PDF stayed locked.' : 'This PDF looks damaged and could not be opened.'); }
   const root = h('div', { class: 'pdf' }), pages = [], undo = []; ctx.root.replaceChildren(root);
-  let sigNow = null, last = null, scale = 1, tool = null, col = 0, saved = 0, base = ctx.bytes;
+  let stop = null, sigNow = null, last = null, scale = 1, tool = null, col = 0, saved = 0, base = ctx.bytes;
   const first = (await pdf.getPage(1)).getViewport({ scale: 1 });
   const count = h('div', { class: 'count' }, `1 / ${pdf.numPages}`); ctx.root.append(count);
   const io = new IntersectionObserver(es => es.forEach(e => { const p = pages[e.target.dataset.i]; p.near = e.isIntersecting; e.isIntersecting ? paint(p) : drop(p); }), { root: null, rootMargin: '800px' });
@@ -41,17 +41,22 @@ export async function open(ctx) {
     }
   }
   function hook(p) {
-    const pos = e => { const r = p.el.getBoundingClientRect(); return [(e.clientX - r.left) / p.k, (e.clientY - r.top) / p.k]; }; let m = null, drag = null;
-    p.el.addEventListener('pointerdown', async e => {
-      if (!tool) return; e.preventDefault(); const [x, y] = pos(e);
-      if (tool === 'text') {
-        const t = await sheet({ title: 'Add text here', input: { placeholder: 'Type something' }, options: [{ label: 'Add', value: true }] }); if (!t?.trim()) return;
-        p.marks.push({ text: t, x, y, s: Math.max(9, p.w / 34), c: INK[col] }); undo.push(p); ink(p); ctx.dirty(); return;
+    const pos = e => { const r = p.el.getBoundingClientRect(); return [(e.clientX - r.left) / p.k, (e.clientY - r.top) / p.k]; }; let m = null, drag = null, put = null;
+    // Two fingers mean zoom, so whatever the first finger began is taken back.
+    const cancel = () => { const g = m || (drag?.fresh && drag.g); if (g) { p.marks.splice(p.marks.indexOf(g), 1); undo.splice(undo.lastIndexOf(p), 1); ink(p); } m = drag = put = null; };
+    p.el.addEventListener('click', async e => {
+      if (tool === 'text' && put) {
+        const [x, y] = put; put = null; const t = await sheet({ title: 'Add text here', input: { placeholder: 'Type something' }, options: [{ label: 'Add', value: true }] }); if (!t?.trim()) return;
+        p.marks.push({ text: t, x, y, s: Math.max(9, p.w / 34), c: INK[col] }); undo.push(p); ink(p); ctx.dirty();
       }
+    });
+    p.el.addEventListener('pointerdown', e => {
+      if (!tool || !e.isPrimary) return; e.preventDefault(); stop = cancel; const [x, y] = pos(e);
+      if (tool === 'text') { put = [x, y]; return; }
       if (tool === 'sign') {
-        let g = p.marks.findLast(k => k.sig && Math.abs(k.x - x) < k.w / 2 && Math.abs(k.y - y) < Math.max(14, k.sig.ratio * k.w / 2));
-        if (!g) { g = { sig: sigNow, x, y, w: p.w / 3.5, c: INK[col] }; p.marks.push(g); undo.push(p); }
-        drag = { g, dx: g.x - x, dy: g.y - y }; last = [p, g]; p.el.setPointerCapture(e.pointerId); ink(p); ctx.dirty(); return;
+        let fresh = false, g = p.marks.findLast(k => k.sig && Math.abs(k.x - x) < k.w / 2 && Math.abs(k.y - y) < Math.max(14, k.sig.ratio * k.w / 2));
+        if (!g) { fresh = true; g = { sig: sigNow, x, y, w: p.w / 3.5, c: INK[col] }; p.marks.push(g); undo.push(p); }
+        drag = { g, fresh, dx: g.x - x, dy: g.y - y }; last = [p, g]; p.el.setPointerCapture(e.pointerId); ink(p); ctx.dirty(); return;
       }
       m = { pts: [[x, y]], glow: tool === 'mark', s: tool === 'mark' ? p.w / 42 : p.w / 320, c: (tool === 'mark' ? GLOW : INK)[col] }; p.marks.push(m); undo.push(p); p.el.setPointerCapture(e.pointerId); ink(p);
     });
@@ -115,7 +120,7 @@ export async function open(ctx) {
     }
   }
   return {
-    editable: true, zoom: true, mime: 'application/pdf', pageCount: pdf.numPages, goTo, find, showHit,
+    editable: true, zoom: true, mime: 'application/pdf', pageCount: pdf.numPages, calm: () => stop?.(), goTo, find, showHit,
     setEdit(v) { if (v && locked) { toast('Locked PDFs can be read but not marked up.'); return false; } tool = v ? 'mark' : null; col = 0; v ? bar() : (ctx.tools([]), root.classList.remove('draw')); },
     setZoom(z) { const f = (ctx.root.scrollTop + 1) / ctx.root.scrollHeight; scale = z; relayout(); ctx.root.scrollTop = f * ctx.root.scrollHeight; },
     bytes, close() { io.disconnect(); ctx.root.removeEventListener('scroll', onScroll); removeEventListener('resize', relayout); task.destroy(); },

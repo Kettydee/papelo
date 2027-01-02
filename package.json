@@ -1,6 +1,6 @@
 {
   "name": "papelo",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "A small, cute document app for Android",
   "scripts": {
     "build": "node build.mjs"
